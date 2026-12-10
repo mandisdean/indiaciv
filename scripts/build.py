@@ -28,7 +28,7 @@ OUT = os.path.join(ROOT, "data")
 os.makedirs(OUT, exist_ok=True)
 
 HEX_R = 16.0      # hex circumradius in km (world units are km)
-MARGIN = 260.0    # km of neighbouring land/sea drawn around India
+MARGIN = 420.0    # km of neighbouring land/sea drawn around India
 
 # ---------------------------------------------------------------- projection
 # Lambert conformal conic (sphere) with the standard parallels used for India-wide maps.
@@ -233,7 +233,7 @@ for f in countries["features"]:
     if not g.intersects(bbox_ll):
         continue
     g = g.intersection(bbox_ll).simplify(0.01)
-    foreign.append(dict(name=p.get("NAME_EN") or p.get("NAME"), pgeom=proj_geom(g)))
+    foreign.append(dict(name=p.get("NAME") or p.get("NAME_EN"), pgeom=proj_geom(g)))
 fvotes = np.zeros(N * S, bool)
 fcountry = np.full(N * S, -1, np.int16)
 for k, f in enumerate(foreign):

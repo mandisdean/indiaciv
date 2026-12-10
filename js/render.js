@@ -68,7 +68,7 @@ export function renderStatic(ctx, w, cam, box, opts) {
   const [vx0, vy0, vx1, vy1] = box; // world rect covered by this canvas
   const W = ctx.canvas.width, H = ctx.canvas.height, k = W / ((vx1 - vx0) * s); // device px per css px
   ctx.setTransform(k, 0, 0, k, 0, 0);
-  ctx.fillStyle = "#0e1822"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#10223a"; ctx.fillRect(0, 0, W, H);
   const X = (x) => (x - vx0) * s, Y = (y) => (y - vy0) * s;
   const r0 = Math.max(0, Math.floor(vy0 / g.H) - 1), r1 = Math.min(g.rows - 1, Math.ceil(vy1 / g.H) + 1);
   const c0 = Math.max(0, Math.floor(vx0 / g.W) - 1), c1 = Math.min(g.cols - 1, Math.ceil(vx1 / g.W) + 1);
@@ -112,6 +112,19 @@ export function renderStatic(ctx, w, cam, box, opts) {
       drawGlyph(ctx, w, i, X(g.cx[i]), Y(g.cy[i]), hexPx, !!opts.lens);
     }
   }
+  // world-edge fade into the background sea
+  {
+    const fade = 260 * s, bx0 = X(0), by0 = Y(0), bx1 = X(w.worldW), by1 = Y(w.worldH);
+    const edge = (x0, y0, x1, y1, rx, ry, rw, rh) => {
+      const gr = ctx.createLinearGradient(x0, y0, x1, y1);
+      gr.addColorStop(0, "rgba(16,34,58,1)"); gr.addColorStop(1, "rgba(16,34,58,0)");
+      ctx.fillStyle = gr; ctx.fillRect(rx, ry, rw, rh);
+    };
+    edge(bx0, 0, bx0 + fade, 0, bx0 - 2, by0 - 2, fade, by1 - by0 + 4);
+    edge(bx1, 0, bx1 - fade, 0, bx1 - fade, by0 - 2, fade + 2, by1 - by0 + 4);
+    edge(0, by0, 0, by0 + fade, bx0 - 2, by0 - 2, bx1 - bx0 + 4, fade);
+    edge(0, by1, 0, by1 - fade, bx0 - 2, by1 - fade, bx1 - bx0 + 4, fade + 2);
+  }
   // 4. rivers
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   for (const rv of w.rivers) {
@@ -138,8 +151,8 @@ export function renderStatic(ctx, w, cam, box, opts) {
   };
   segs(w.coastSeg, 4, "rgba(210,226,230,0.35)", Math.max(1.5, hexPx * 0.22));
   segs(w.coastSeg, 4, "rgba(30,36,40,0.9)", Math.max(1, hexPx * 0.07));
-  segs(w.stateSeg, 6, "rgba(20,14,8,0.55)", Math.max(1.6, hexPx * 0.16));
-  segs(w.stateSeg, 6, "rgba(246,226,170,0.75)", Math.max(0.8, hexPx * 0.06), hexPx > 6 ? [hexPx * 0.5, hexPx * 0.3] : []);
+  segs(w.stateSeg, 6, "rgba(20,14,8,0.6)", Math.max(2, hexPx * 0.16));
+  segs(w.stateSeg, 6, hexPx > 6 ? "rgba(246,226,170,0.8)" : "rgba(246,226,170,0.55)", Math.max(0.9, hexPx * 0.06), hexPx > 6 ? [hexPx * 0.5, hexPx * 0.3] : []);
   segs(w.intlSeg, 4, "rgba(20,10,8,0.7)", Math.max(2.4, hexPx * 0.26));
   segs(w.intlSeg, 4, "rgba(232,96,72,0.9)", Math.max(1.2, hexPx * 0.1));
   if (opts.selectedState != null) {

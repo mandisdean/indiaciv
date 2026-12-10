@@ -11,7 +11,7 @@ export const COVER_RGB = {
   3: [150, 158, 84],  // savanna / woodland
   4: [176, 170, 100], // grassland
   5: [92, 132, 120],  // wetland
-  6: [196, 184, 104], // cropland
+  6: [184, 180, 98],  // cropland
   7: [150, 128, 110], // urban
   8: [236, 240, 244], // snow
   9: [214, 188, 132], // barren / desert
@@ -19,7 +19,7 @@ export const COVER_RGB = {
 export const COVER_ICON = { 1: "forest", 9: "dunes", 8: "snow", 5: "marsh" };
 
 export const RAMPS = {
-  gold: ["#3b2f1d", "#6b5222", "#9c7a26", "#c9a43a", "#e8cd62", "#fff1a8"],
+  gold: ["#5a3f1c", "#8a5a1e", "#b67a22", "#d9a032", "#efcc5a", "#fff3b0"],
   pop: ["#2a2340", "#4a2f6b", "#7a3b84", "#b0487a", "#e06b5f", "#ffb36b"],
   science: ["#1b2b45", "#1f4a72", "#2a6f9b", "#3f98bd", "#72c2d6", "#c4ecf0"],
   forest: ["#3a3424", "#5d5a2c", "#6f7f33", "#4f8f3a", "#2f7a3c", "#1d5c34"],

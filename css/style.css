@@ -1,5 +1,5 @@
 :root {
-  --bg: #0e1822; --panel: rgba(16, 22, 30, 0.94); --panel-2: #1a2430; --gold: #c9a45c; --gold-2: #e8cd8a;
+  --bg: #10223a; --panel: rgba(16, 22, 30, 0.94); --panel-2: #1a2430; --gold: #c9a45c; --gold-2: #e8cd8a;
   --text: #efe6cf; --muted: #a39a86; --line: rgba(201, 164, 92, 0.45);
   --serif: Georgia, "Times New Roman", serif; --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

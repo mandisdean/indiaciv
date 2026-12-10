@@ -12,7 +12,7 @@ export function srcLink(sources, id, text) {
 
 export function renderTopbar(nation, sources) {
   const items = [
-    ["👥", compact(nation.population), `Population, Census ${nation.population_year}`, "census2011", "pop"],
+    ["👥", (nation.population / 1e9).toFixed(2) + "B ’" + String(nation.population_year).slice(2), `Population, Census ${nation.population_year}`, "census2011", "pop"],
     ["₹", "₹" + (nation.gsdp_sum / 1e12).toFixed(0) + " lakh cr", `Sum of GSDP of the ${nation.gsdp_sum_states} states/UTs that reported ${nation.gsdp_sum_year} (current prices)`, "rbi_t21", "gold"],
     ["🏙", String(nation.million_cities), `Urban agglomerations of 1M+ people (UN WUP 2018 projection for ${nation.million_cities_year})`, "wup2018", "pop"],
     ["📖", pct(nation.literacy), "Literacy rate (age 7+), Census 2011", "census2011", "sci"],

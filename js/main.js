@@ -18,6 +18,7 @@ async function main() {
   const [world, states, cities, resources, lensFile, nation, sources] = await Promise.all(
     ["world", "states", "cities", "resources", "lenses", "nation", "sources"].map(loadJSON));
   const w = prepareWorld(world, states);
+  w.worldW = world.width; w.worldH = world.height;
   const lenses = lensFile.lenses;
   const lensById = new Map(lenses.map((l) => [l.id, l]));
   const cityById = new Map(cities.map((c) => [c.id, c]));
@@ -57,7 +58,7 @@ async function main() {
     const sameScale = Math.abs(cache.scale - cam.scale) < 1e-9;
     if (cache.key !== staticKey() || (!interacting && (!sameScale || !covered)) || (sameScale && !covered)) renderCache();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#0e1822"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#10223a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
     // blit cache (possibly scaled while a zoom gesture is in flight)
     const k = cam.scale / cache.scale;
     const [sx, sy] = cam.toScreen(cache.box[0], cache.box[1]);

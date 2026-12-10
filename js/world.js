@@ -94,7 +94,8 @@ export function prepareWorld(world, states) {
 
   // land bounding box of India (for the initial camera)
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (let i = 0; i < n; i++) if (owner[i] >= 0) {
+  const islands = new Set(world.states.filter((s) => s.abbr === "AN" || s.abbr === "LD").map((s) => s.id));
+  for (let i = 0; i < n; i++) if (owner[i] >= 0 && !islands.has(owner[i])) {
     x0 = Math.min(x0, g.cx[i]); x1 = Math.max(x1, g.cx[i]); y0 = Math.min(y0, g.cy[i]); y1 = Math.max(y1, g.cy[i]);
   }
   return { g, n, owner, elev, relief, cover, forest: world.forest, base, stateColor, stateSeg, intlSeg, coastSeg,
