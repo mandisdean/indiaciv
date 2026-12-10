@@ -21,7 +21,7 @@ export const COVER_ICON = { 1: "forest", 9: "dunes", 8: "snow", 5: "marsh" };
 export const RAMPS = {
   gold: ["#5a3f1c", "#8a5a1e", "#b67a22", "#d9a032", "#efcc5a", "#fff3b0"],
   pop: ["#2a2340", "#4a2f6b", "#7a3b84", "#b0487a", "#e06b5f", "#ffb36b"],
-  science: ["#1b2b45", "#1f4a72", "#2a6f9b", "#3f98bd", "#72c2d6", "#c4ecf0"],
+  science: ["#4a2f52", "#5b4f8f", "#3f7fb0", "#3fa7b0", "#7fd0a0", "#e0f4a0"],
   forest: ["#3a3424", "#5d5a2c", "#6f7f33", "#4f8f3a", "#2f7a3c", "#1d5c34"],
   power: ["#26203a", "#43306a", "#6c3f8f", "#a352a1", "#d8708f", "#ffb0a0"],
   elev: ["#3f6b3a", "#7c9a4e", "#c2b56a", "#b58a52", "#8e6a52", "#cfc6c0", "#ffffff"],

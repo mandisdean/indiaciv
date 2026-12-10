@@ -1,0 +1,7 @@
+# Python deps for the data pipeline (scripts/fetch.py, scripts/build.py). Not needed to serve the site.
+numpy>=1.26
+shapely>=2.0
+pyshp>=2.3
+pillow>=10.0
+openpyxl>=3.1
+xlrd>=2.0
