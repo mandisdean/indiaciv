@@ -14,7 +14,8 @@ export function renderTopbar(nation, sources) {
   const items = [
     ["👥", (nation.population / 1e9).toFixed(2) + "B ’" + String(nation.population_year).slice(2), `Population, Census ${nation.population_year}`, "census2011", "pop"],
     ["₹", "₹" + (nation.gsdp_sum / 1e12).toFixed(0) + " lakh cr", `Sum of GSDP of the ${nation.gsdp_sum_states} states/UTs that reported ${nation.gsdp_sum_year} (current prices)`, "rbi_t21", "gold"],
-    ["🏙", String(nation.million_cities), `Urban agglomerations of 1M+ people (UN WUP 2018 projection for ${nation.million_cities_year})`, "wup2018", "pop"],
+    ["🏙", String(nation.million_cities), `Urban agglomerations/cities of 1M+ people, Census ${nation.million_cities_year}`, "census2011_ua", "pop"],
+    ["🌧", int(nation.rain_mm) + " mm", `Mean of IMD district normal annual rainfall (${nation.rain_year})`, "imd_rain", "sci"],
     ["📖", pct(nation.literacy), "Literacy rate (age 7+), Census 2011", "census2011", "sci"],
     ["🌳", compact(nation.forest_km2) + " km²", `Forest cover, ISFR ${nation.forest_year}`, "rbi_t99", "forest"],
     ["⚡", int(nation.pc_power_kwh) + " kWh", `Per-capita availability of power, ${nation.pc_power_year}`, "rbi_t138", "power"],
@@ -95,53 +96,59 @@ export function openStatePanel(st, ctx) {
     ${row("Forest cover" + yr("forest_km2"), s.forest_km2 != null ? int(s.forest_km2) + " km²" : "—", s.forest_pct != null ? pct(s.forest_pct) + " of area" : "")}
     ${row("Installed power" + yr("capacity_mw"), s.capacity_mw != null ? int(s.capacity_mw) + " MW" : "—", s.capacity_mw_note || "")}
     ${row("Power per person" + yr("pc_power_kwh"), s.pc_power_kwh != null ? int(s.pc_power_kwh) + " kWh" : "—")}
+    ${row("Normal rainfall" + yr("rain_mm"), s.rain_mm != null ? int(s.rain_mm) + " mm / yr" : "—", s.rain_mm != null ? `Jun–Sep ${int(s.rain_jjas_mm)} mm · mean of ${s.rain_districts} IMD districts` : "")}
+    ${row("Working mines" + yr("mines"), s.mines != null ? int(s.mines) : "—", s.mines != null ? `${s.mines_metal} metalliferous · ${s.mines_nonmetal} non-metalliferous` : "")}
+    ${s.coal_mt != null ? row("Coal production" + yr("coal_mt"), s.coal_mt + " Mt", s.coal_mines + " producing mines") : ""}
     ${myCities.length ? `<h3>Cities on the map</h3><div class="chips">${myCities.map((c) => `<button class="chip" data-city="${c.id}">${esc(c.name)} · ${compact(c.pop)}</button>`).join("")}</div>` : ""}
-    <div class="p-src">Sources: ${srcLink(sources, "census2011", "Census 2011")} · ${srcLink(sources, "rbi_t21", "RBI T21")} · ${srcLink(sources, "rbi_t19", "RBI T19")} · ${srcLink(sources, "rbi_t99", "RBI T99 (ISFR)")} · ${srcLink(sources, "rbi_t140", "RBI T140")} · ${srcLink(sources, "rbi_t138", "RBI T138")} · ${srcLink(sources, "datameet", "Datameet")}</div>`;
+    <div class="p-src">Sources: ${srcLink(sources, "census2011", "Census 2011")} · ${srcLink(sources, "rbi_t21", "RBI T21")} · ${srcLink(sources, "rbi_t19", "RBI T19")} · ${srcLink(sources, "rbi_t99", "RBI T99 (ISFR)")} · ${srcLink(sources, "rbi_t140", "RBI T140")} · ${srcLink(sources, "rbi_t138", "RBI T138")} · ${srcLink(sources, "imd_rain", "IMD")} · ${srcLink(sources, "mom_mines", "Ministry of Mines")} · ${srcLink(sources, "moc_coal", "Ministry of Coal")} · ${srcLink(sources, "datameet", "Datameet")}</div>`;
   wirePanel(onClose, onCity);
 }
 
 export function openCityPanel(c, ctx) {
   const { sources, states, stateColor, resources, onClose, onState } = ctx;
   const st = states[c.state];
-  const yrs = Object.keys(c.series).map(Number).sort((a, b) => a - b);
-  const vals = yrs.map((y) => c.series[y]);
-  const max = Math.max(...vals);
-  const spark = yrs.map((y, k) => {
-    const h = Math.max(2, Math.round(60 * vals[k] / max));
-    return `<div class="bar${y > 2018 ? " proj" : ""}" style="height:${h}px" title="${y}: ${int(vals[k])}${y > 2018 ? " (projection)" : ""}"></div>`;
-  }).join("");
   const near = resources.items.filter((r) => (r.x - c.x) ** 2 + (r.y - c.y) ** 2 <= 60 * 60);
   const byFuel = {};
   near.filter((r) => r.kind === "power").forEach((r) => { byFuel[r.type] = (byFuel[r.type] || 0) + r.mw; });
   const mins = near.filter((r) => r.kind === "mineral");
+  const kind = c.level === "UA" ? "urban agglomeration" : "city";
   $("panel").innerHTML = `
     <button class="close icon-btn" aria-label="Close">✕</button>
     <div class="p-head" style="--accent:${stateColor[c.state]}"><span class="p-badge">${c.capital ? "★" : "◉"}</span>
-      <div><h2>${esc(c.name)}</h2><div class="muted">${c.alt ? esc(c.alt) + " · " : ""}<a href="#" data-state="${st.id}">${esc(st.name)}</a>${c.capital ? " · National capital" : ""}</div></div></div>
-    <div class="big">${int(c.pop)} <span class="muted">people, ${c.pop_year} (UN projection)</span></div>
-    ${row("2015 estimate", int(c.series[2015]))}
-    ${row("1950", int(c.series[1950]))}
-    ${row("Growth 2015 → 2025", pct(100 * (c.series[2025] / c.series[2015] - 1)))}
-    <h3>Population 1950 – 2035 <span class="muted">urban agglomeration</span></h3>
-    <div class="spark">${spark}</div><div class="spark-axis"><span>1950</span><span>2015</span><span>2035</span></div>
+      <div><h2>${esc(c.name)}</h2><div class="muted">${esc(c.census_name)} · <a href="#" data-state="${st.id}">${esc(st.name)}</a>${c.capital ? " · National capital" : ""}</div></div></div>
+    <div class="big">${int(c.pop)} <span class="muted">people, Census ${c.pop_year} (${kind})</span></div>
+    ${row("Males / females", `${compact(c.males)} / ${compact(c.females)}`)}
+    ${row("Sex ratio", c.sex_ratio + " F / 1000 M", `child (0–6): ${c.child_sex_ratio}`)}
+    ${row("Literacy (7+)", pct(c.literacy), `M ${pct(c.literacy_m)} · F ${pct(c.literacy_f)}`)}
     <h3>Within 60 km</h3>
-    ${row("Power plants ≥ 50 MW", String(c.plants_60km), int(c.power_mw_60km) + " MW")}
+    ${row("Power stations on the map", String(c.plants_60km), int(c.power_mw_60km) + " MW")}
     ${Object.keys(byFuel).length ? `<div class="chips">${Object.entries(byFuel).sort((a, b) => b[1] - a[1]).map(([f, mw]) => `<span class="chip">${esc(f)} ${int(mw)} MW</span>`).join("")}</div>` : ""}
     ${mins.length ? row("Mineral facilities (USGS)", String(mins.length), mins.slice(0, 3).map((m) => esc(m.commodity)).join(", ")) : ""}
-    <div class="p-src">Sources: ${srcLink(sources, "wup2018", "UN WUP 2018")} · ${srcLink(sources, "gppd", "WRI GPPD")} · ${srcLink(sources, "minfac", "USGS")}. UN figures are for the urban agglomeration, not the municipal corporation; 2020+ values are projections from the 2018 revision.</div>`;
+    <div class="p-src">Sources: ${srcLink(sources, "census2011_ua", "Census 2011")} · ${srcLink(sources, "cea_dgr", "CEA")} · ${srcLink(sources, "gppd", "WRI GPPD")} · ${srcLink(sources, "minfac", "USGS")} · position ${srcLink(sources, "geonames", "GeoNames")}. Census figures are provisional totals for the ${kind}, not the municipal corporation alone.</div>`;
   wirePanel(onClose, null, onState);
 }
 
 export function openResourcePanel(r, ctx) {
   const { sources, onClose } = ctx;
-  const isP = r.kind === "power";
+  const isP = r.kind === "power", isCea = r.src === "cea";
+  let body = "", src = "";
+  if (isP && isCea) {
+    body = row("Monitored capacity", int(r.mw) + " MW") + row("Generation this FY", int(r.gen_fy_mu) + " MU", "1 Apr to report date") +
+      row("Sector", esc(r.sector || "—")) + row("State", esc(r.state_name || "—"));
+    src = `${srcLink(sources, "cea_dgr", "CEA Daily Generation Report")} · position from ${srcLink(sources, "gppd", "WRI GPPD")} (“${esc(r.pos_name)}”)`;
+  } else if (isP) {
+    body = row("Capacity", int(r.mw) + " MW") + (r.year ? row("Commissioned", String(r.year)) : "") + (r.owner ? row("Owner", esc(r.owner)) : "");
+    src = srcLink(sources, "gppd", "WRI Global Power Plant Database v1.3 (2021)");
+  } else {
+    body = (r.capacity ? row("Capacity", esc(r.capacity) + " " + esc(r.units)) : "") + row("Status", esc(r.status || "—")) + (r.operator ? row("Operator", esc(r.operator)) : "") + (r.year ? row("Record year", String(r.year)) : "");
+    src = srcLink(sources, "minfac", "USGS Mineral facilities of Asia & Pacific");
+  }
   $("panel").innerHTML = `
     <button class="close icon-btn" aria-label="Close">✕</button>
     <div class="p-head"><span class="p-badge">${isP ? "⚡" : "⛏"}</span><div><h2>${esc(r.name)}</h2>
-      <div class="muted">${isP ? esc(r.type) + " power plant" : esc(r.commodity) + " · " + esc(r.fac_type)}</div></div></div>
-    ${isP ? row("Capacity", int(r.mw) + " MW") + (r.year ? row("Commissioned", String(r.year)) : "") + (r.owner ? row("Owner", esc(r.owner)) : "")
-          : (r.capacity ? row("Capacity", esc(r.capacity) + " " + esc(r.units)) : "") + row("Status", esc(r.status || "—")) + (r.operator ? row("Operator", esc(r.operator)) : "") + (r.year ? row("Record year", String(r.year)) : "")}
-    <div class="p-src">Source: ${isP ? srcLink(sources, "gppd", "WRI Global Power Plant Database v1.3 (2021)") : srcLink(sources, "minfac", "USGS Mineral facilities of Asia & Pacific")}</div>`;
+      <div class="muted">${isP ? esc(r.type) + (isCea ? " station" : " power plant") : esc(r.commodity) + " · " + esc(r.fac_type)}</div></div></div>
+    ${body}
+    <div class="p-src">Source: ${src}</div>`;
   wirePanel(onClose);
 }
 
@@ -156,8 +163,7 @@ export const closePanel = () => { $("panel").hidden = true; };
 export function initSources(sources) {
   const m = $("sources");
   $("sources-body").innerHTML = `<h2>Sources &amp; credits</h2>
-    <p>Every number on this map comes from one of the public datasets below, processed by <code>scripts/build.py</code>. Where a figure is old (Census 2011) or a projection (UN WUP 2025), it is labelled so.</p>
-    <p>Inspired by <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv — the United States as a strategy game</a> by Andrej Karpathy. Code is MIT-licensed; data keeps its own licence.</p>
+    <p>Every number on this map comes from one of the public datasets below, processed by <code>scripts/build.py</code>. Official Indian sources (Census of India, RBI, IMD and the Ministries of Mines and Coal via data.gov.in, CEA) are used wherever one is openly available; each figure is labelled with its year. Code is MIT-licensed; data keeps its own licence (data.gov.in data: Government Open Data License – India).</p>
     <table class="src-table"><thead><tr><th>Dataset</th><th>Year</th><th>Licence</th><th>Used for</th></tr></thead><tbody>
     ${sources.map((s) => `<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a><div class="muted">${esc(s.publisher)}</div></td><td>${esc(s.year)}</td><td>${esc(s.license)}</td><td>${esc(s.used_for)}</td></tr>`).join("")}
     </tbody></table>

@@ -153,9 +153,9 @@ async function main() {
 
   function hover(sx, sy) {
     const c = bannerAt(sx, sy);
-    if (c) { ui.showTooltip(`<b>${esc(c.name)}</b> · ${esc(states[c.state].name)}<br>${int(c.pop)} people (UN projection, 2025)`, sx, sy); canvas.style.cursor = "pointer"; return; }
+    if (c) { ui.showTooltip(`<b>${esc(c.name)}</b> · ${esc(states[c.state].name)}<br>${int(c.pop)} people (Census ${c.pop_year})`, sx, sy); canvas.style.cursor = "pointer"; return; }
     const r = resourceAt(sx, sy);
-    if (r) { ui.showTooltip(r.kind === "power" ? `<b>${esc(r.name)}</b><br>${esc(r.type)} · ${int(r.mw)} MW` : `<b>${esc(r.name)}</b><br>${esc(r.commodity)}`, sx, sy); canvas.style.cursor = "pointer"; return; }
+    if (r) { ui.showTooltip(r.kind === "power" ? `<b>${esc(r.name)}</b><br>${esc(r.type)} · ${int(r.mw)} MW${r.src === "cea" ? " (CEA)" : ""}` : `<b>${esc(r.name)}</b><br>${esc(r.commodity)}`, sx, sy); canvas.style.cursor = "pointer"; return; }
     const i = cellAt(sx, sy);
     canvas.style.cursor = "grab";
     if (i < 0 || w.owner[i] === -1) { ui.hideTooltip(); return; }

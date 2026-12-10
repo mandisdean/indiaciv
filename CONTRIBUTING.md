@@ -38,10 +38,10 @@ All files are UTF-8 JSON written by `scripts/build.py`. World coordinates are km
 An array with the same order and ids as `world.states`: `{id, abbr, name, type, area_km2, hexes, label, stats}`. `stats` is a flat object such as `population_2011`, `literacy_2011` or `gsdp`. A time-varying field carries a sibling `<field>_year`, and optionally `<field>_note`. A missing key means no data; never write `0` for unknown.
 
 ### `data/cities.json`
-`{id, name, alt, state, lat, lon, x, y, cell, pop, pop_year, pop_kind, series:{"1950":…,"2035":…}, capital, power_mw_60km, plants_60km}`, sorted by `pop` in descending order.
+`{id, name, census_name, level:"UA"|"City", state, lat, lon, x, y, cell, pop, pop_year, pop_kind, males, females, sex_ratio, child_sex_ratio, literacy, literacy_m, literacy_f, capital, power_mw_60km, plants_60km}`, sorted by `pop` in descending order. Figures come from the Census 2011 provisional UA/city table; `lat`/`lon` come from GeoNames.
 
 ### `data/resources.json`
-`{types:[{id, kind, label, fuel?}], items:[…]}`. A `power` item has `{kind:"power", type:<fuel>, name, mw, year, owner, x, y}`. A `mineral` item has `{kind:"mineral", type, commodity, name, fac_type, status, capacity, units, operator, year, x, y}`.
+`{types:[{id, kind, label, fuel?}], items:[…], cea_date, unplaced:[{name, state, type, mw}]}`. A CEA `power` item has `{kind:"power", src:"cea", type:<fuel>, name, mw, gen_fy_mu, sector, state_name, pos_src:"gppd", pos_name, x, y}`; a GPPD one (solar/wind/biomass) has `{kind:"power", src:"gppd", type, name, mw, year, owner, x, y}`. `unplaced` lists CEA stations with no coordinates. A `mineral` item has `{kind:"mineral", type, commodity, name, fac_type, status, capacity, units, operator, year, x, y}`.
 
 ### `data/lenses.json`
 `{lenses:[{id, name, title, field, unit, fmt, palette, source, year, breaks, note?, per?:"hex", log?}]}`.
@@ -57,7 +57,7 @@ Top-bar headline figures, each with its own `*_year` and `*_source`, plus the da
 
 ## How to add a state-level lens (example: unemployment)
 
-1. **Fetch.** Add the raw file to `FILES` in `scripts/fetch.py`, for example another RBI Handbook table view (`https://rbi.org.in/Scripts/PublicationsView.aspx?id=…`).
+1. **Fetch.** Add the raw file to `FILES` in `scripts/fetch.py`, for example another RBI Handbook table view (`https://rbi.org.in/Scripts/PublicationsView.aspx?id=…`). For a data.gov.in resource, add its id to `OGD`; `fetch.py` pages through the API with `DATA_GOV_IN_API_KEY` (or the public sample key) and saves the records plus metadata as JSON in `raw/`.
 2. **Parse.** In `build.py`, load it, for example with `rbi_table("rbi_tNN_x.html")`, and add a tuple to the per-state loop. That writes `stats["unemployment"]` and `stats["unemployment_year"]`.
 3. **Source.** Add an entry to `SOURCES` (id, name, publisher, year, URL, licence, used_for) and a row to `DATA_SOURCES.md`.
 4. **Lens.** Append to `LENS_DEFS`: `dict(id="unemp", name="Jobs", title="Unemployment rate", field="unemployment", unit="%", fmt="pct", palette="power", source="rbi_tNN", year=…)`. Breaks are computed for you.

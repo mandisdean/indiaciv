@@ -24,6 +24,8 @@ export const RAMPS = {
   science: ["#4a2f52", "#5b4f8f", "#3f7fb0", "#3fa7b0", "#7fd0a0", "#e0f4a0"],
   forest: ["#3a3424", "#5d5a2c", "#6f7f33", "#4f8f3a", "#2f7a3c", "#1d5c34"],
   power: ["#26203a", "#43306a", "#6c3f8f", "#a352a1", "#d8708f", "#ffb0a0"],
+  rain: ["#e8d9a8", "#b9c98a", "#6fae8a", "#3f8fa8", "#2f62a8", "#2a3a8a"],
+  mine: ["#3a2e26", "#5c4330", "#86592f", "#b0742c", "#d6993a", "#f4c870"],
   elev: ["#3f6b3a", "#7c9a4e", "#c2b56a", "#b58a52", "#8e6a52", "#cfc6c0", "#ffffff"],
 };
 export const COVER_LENS = {
