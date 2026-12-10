@@ -1,0 +1,13 @@
+{
+  "name": "indiaciv",
+  "private": true,
+  "description": "India drawn like a 4X strategy map, from public data. Static site; npm is only needed for screenshots.",
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "screenshot": "node scripts/screenshot.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>indiaciv — India as a strategy game</title>
+  <meta name="description" content="The real India drawn like a 4X strategy map: hex terrain, city banners, state stats and lenses, all from public data (Census 2011, RBI, UN, WRI, USGS, NASA).">
+  <meta name="theme-color" content="#101b26">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="India as a strategy-game map">
+  <meta property="og:description" content="Hex terrain, city banners, state stats and lenses for India, all from public data.">
+  <meta property="og:image" content="docs/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='28' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%23f4efe0'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%23123a8a' stroke-width='3'/%3E%3Cpath d='M32 23v18M23 32h18M25.6 25.6l12.8 12.8M38.4 25.6L25.6 38.4' stroke='%23123a8a' stroke-width='1.6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand" title="India"><span class="brand-emblem" aria-hidden="true">☸</span><span class="brand-text">India</span></div>
+    <div id="yields" class="yields" aria-label="National figures"></div>
+    <div class="spacer"></div>
+    <div class="search" role="search">
+      <input id="search-input" type="search" placeholder="Search cities & states" autocomplete="off" spellcheck="false" aria-label="Search cities and states (/)">
+      <div id="search-results" class="panel search-results" hidden></div>
+    </div>
+    <button id="btn-share" class="btn" title="Copy a link to this view">Share</button>
+    <button id="btn-sources" class="btn" title="Every dataset, with year and licence">Sources</button>
+  </header>
+
+  <canvas id="map" role="img" aria-label="Hex map of India"></canvas>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <aside id="panel" class="panel info-panel" hidden aria-live="polite"></aside>
+
+  <div id="lens-area">
+    <div id="legend" class="panel legend" hidden></div>
+    <div id="lens-dock" class="panel lens-dock" role="toolbar" aria-label="Map lenses"></div>
+  </div>
+
+  <div id="credit" class="credit">Inspired by <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">usaciv</a> by Andrej Karpathy · <a href="#" id="credit-sources">data sources</a></div>
+
+  <div id="sources" class="modal" hidden>
+    <div class="modal-card panel" role="dialog" aria-modal="true" aria-label="Sources">
+      <button class="close icon-btn" data-close aria-label="Close">✕</button>
+      <div id="sources-body"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="loading">Surveying the subcontinent…</div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

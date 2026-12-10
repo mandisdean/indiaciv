@@ -1,0 +1,7 @@
+raw/
+.venv/
+__pycache__/
+*.pyc
+ref/
+.DS_Store
+node_modules/
